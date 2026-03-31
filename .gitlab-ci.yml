@@ -1,0 +1,58 @@
+stages:
+  - docs
+
+variables:
+  PDF_NAME: process-docs.pdf
+
+build_process_docs_pdf:
+  stage: docs
+  image: pandoc/latex:3.1
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: manual
+  script:
+    - mkdir -p dist
+    - |
+      pandoc \
+        README.md \
+        00-overview/README.md \
+        00-overview/Glossary.md \
+        01-coding_standards/C_MISRA.md \
+        01-coding_standards/Naming_Conventions.md \
+        01-coding_standards/Commenting_Guidelines.md \
+        01-coding_standards/Code_Format.md \
+        02-code_review/PR_Workflow.md \
+        02-code_review/Review_Checklist.md \
+        02-code_review/Review_SLA.md \
+        03-ci_cd/Pipeline_Overview.md \
+        03-ci_cd/AutoTest_Procedure.md \
+        03-ci_cd/Build_Release.md \
+        03-ci_cd/Deployment_Guidelines.md \
+        04-release_management/Versioning.md \
+        04-release_management/Release_Checklist.md \
+        04-release_management/Change_Log_Guidelines.md \
+        04-release_management/Branch_Strategy.md \
+        05-safety_compliance/ISO26262.md \
+        05-safety_compliance/ESD_Handling.md \
+        05-safety_compliance/Environmental_Testing.md \
+        05-safety_compliance/Fault_Handling.md \
+        05-safety_compliance/Safety_Checklist.md \
+        06-documentation_guidelines/Markdown_Standards.md \
+        06-documentation_guidelines/Traceability_Guidelines.md \
+        06-documentation_guidelines/Document_Review.md \
+        07-training_onboarding/New_Engineer_Checklist.md \
+        07-training_onboarding/Toolchain_Setup.md \
+        07-training_onboarding/Common_Issues.md \
+        --from markdown \
+        --toc \
+        --number-sections \
+        --pdf-engine=xelatex \
+        -V geometry:margin=2cm \
+        -V colorlinks=true \
+        -o dist/${PDF_NAME}
+  artifacts:
+    name: "process-docs-pdf-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - dist/*.pdf
+    expire_in: 1 year
